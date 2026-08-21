@@ -2,44 +2,23 @@ from pathlib import Path
 
 from docx import Document
 
-from .models import DocumentSection
+from .models import DocumentElement
 
 
-def parse_docx(path: Path) -> list[DocumentSection]:
+def parse_docx(path: Path) -> list[DocumentElement]:
     document = Document(str(path))
 
-    sections: list[DocumentSection] = []
+    elements: list[DocumentElement] = []
 
     document_id = path.stem.lower().replace(" ", "_")
 
-    current_section = ""
+    current_section: str | None = None
     current_subsection: str | None = None
-    content_buffer: list[str] = []
 
-    def flush_buffer() -> None:
-        if not content_buffer:
-            return
-
-        content = "\n".join(content_buffer).strip()
-
-        if content:
-            sections.append(
-                DocumentSection(
-                    document_id=document_id,
-                    document_name=path.name,
-                    source_path=str(path),
-                    document_type="docx",
-                    section=current_section,
-                    subsection=current_subsection,
-                    page_number=None,
-                    content=content,
-                    metadata={},
-                )
-            )
-
-        content_buffer.clear()
-
-    for paragraph in document.paragraphs:
+    for paragraph_number, paragraph in enumerate(
+        document.paragraphs,
+        start=1,
+    ):
         text = paragraph.text.strip()
 
         if not text:
@@ -49,18 +28,89 @@ def parse_docx(path: Path) -> list[DocumentSection]:
         style = style_name.lower()
 
         if "heading 1" in style:
-            flush_buffer()
             current_section = text
             current_subsection = None
+            continue
 
-        elif "heading 2" in style:
-            flush_buffer()
+        if "heading 2" in style:
             current_subsection = text
+            continue
 
-        else:
-            content_buffer.append(text)
+        elements.append(
+            DocumentElement(
+                document_id=document_id,
+                document_name=path.name,
+                source_path=str(path),
+                document_type="docx",
+                content=text,
+                section=current_section,
+                subsection=current_subsection,
+                metadata={
+                    "paragraph_number": paragraph_number,
+                    "element_type": "paragraph",
+                },
+            )
+        )
 
-    flush_buffer()
+    for table_number, table in enumerate(
+        document.tables,
+        start=1,
+    ):
+        rows = []
 
-    return sections
+        for row in table.rows:
+            values = [
+                cell.text.strip()
+                for cell in row.cells
+            ]
+
+            if any(values):
+                rows.append(values)
+
+        if not rows:
+            continue
+
+        headers = rows[0]
+
+        for row_number, row in enumerate(
+            rows[1:],
+            start=2,
+        ):
+            fields = []
+
+            for index, value in enumerate(row):
+                if not value:
+                    continue
+
+                header = (
+                    headers[index]
+                    if index < len(headers)
+                    else f"column_{index + 1}"
+                )
+
+                fields.append(
+                    f"{header}: {value}"
+                )
+
+            if not fields:
+                continue
+
+            elements.append(
+                DocumentElement(
+                    document_id=document_id,
+                    document_name=path.name,
+                    source_path=str(path),
+                    document_type="docx",
+                    content=" | ".join(fields),
+                    section=current_section,
+                    subsection=current_subsection,
+                    metadata={
+                        "table_number": table_number,
+                        "row_number": row_number,
+                        "element_type": "table_row",
+                    },
+                )
+            )
+
+    return elements
 

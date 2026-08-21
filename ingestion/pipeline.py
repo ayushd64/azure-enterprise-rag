@@ -1,9 +1,10 @@
 from pathlib import Path
 
 from .docx_parser import parse_docx
-from .models import DocumentSection
+from .models import DocumentElement
 from .pdf_parser import parse_pdf
 from .xlsx_parser import parse_xlsx
+from .metadata import extract_metadata, DocumentMetadata
 
 
 SUPPORTED_EXTENSIONS = {
@@ -13,7 +14,37 @@ SUPPORTED_EXTENSIONS = {
 }
 
 
-def parse_document(path: Path) -> list[DocumentSection]:
+def read_source_text(path: Path) -> str:
+    if path.suffix.lower() == ".pdf":
+        from pypdf import PdfReader
+
+        reader = PdfReader(str(path))
+
+        return "\n".join(
+            page.extract_text() or ""
+            for page in reader.pages
+        )
+
+    if path.suffix.lower() == ".docx":
+        from docx import Document
+
+        document = Document(str(path))
+
+        paragraphs = [
+            paragraph.text
+            for paragraph in document.paragraphs
+        ]
+
+        return "\n".join(paragraphs)
+
+    if path.suffix.lower() == ".xlsx":
+        return ""
+
+    return ""
+
+
+
+def parse_document(path: Path) -> list[DocumentElement]:
     suffix = path.suffix.lower()
 
     if suffix == ".pdf":
@@ -30,8 +61,10 @@ def parse_document(path: Path) -> list[DocumentSection]:
     )
 
 
-def parse_directory(directory: Path) -> list[DocumentSection]:
-    sections: list[DocumentSection] = []
+def parse_directory(
+    directory: Path,
+) -> list[DocumentElement]:
+    elements: list[DocumentElement] = []
 
     for path in sorted(directory.iterdir()):
         if not path.is_file():
@@ -42,28 +75,50 @@ def parse_directory(directory: Path) -> list[DocumentSection]:
 
         print(f"Parsing: {path.name}")
 
-        document_sections = parse_document(path)
-        sections.extend(document_sections)
+        source_text = read_source_text(path)
+        metadata = extract_metadata(path, source_text)
+        document_elements = parse_document(path)
+
+        for element in document_elements:
+            element.metadata.update(
+                {
+                    "version": metadata.version,
+                    "effective_date": metadata.effective_date,
+                    "document_year": metadata.document_year,
+                    "department": metadata.department,
+                    "policy_owner": metadata.policy_owner,
+                }
+            )
+
+        elements.extend(document_elements)
 
         print(
-            f"  extracted {len(document_sections)} sections"
+            f"  extracted "
+            f"{len(document_elements)} elements"
         )
 
-    return sections
+    return elements
+
 
 if __name__ == "__main__":
     raw_directory = Path("data/raw")
 
-    sections = parse_directory(raw_directory)
+    elements = parse_directory(raw_directory)
 
     print()
-    print(f"Total sections extracted: {len(sections)}")
+    print(
+        f"Total elements extracted: "
+        f"{len(elements)}"
+    )
 
-    for section in sections[:5]:
+    for element in elements[:10]:
         print()
         print("=" * 80)
-        print(section.document_name)
-        print(f"Section: {section.section}")
-        print(f"Page: {section.page_number}")
-        print(section.content[:500])
+        print(element.document_name)
+        print(f"Section: {element.section}")
+        print(f"Subsection: {element.subsection}")
+        print(f"Page: {element.page_number}")
+        print(f"Sheet: {element.sheet_name}")
+        print(f"Row: {element.row_number}")
+        print(element.content[:500])
 
