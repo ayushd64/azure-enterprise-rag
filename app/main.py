@@ -1,5 +1,5 @@
 from fastapi import FastAPI  # pyright: ignore[reportMissingImports]
-from fastapi.responses import RedirectResponse  # pyright: ignore[reportMissingImports]
+# from fastapi.responses import RedirectResponse  # pyright: ignore[reportMissingImports]
 
 app = FastAPI(
     title="Northwind Enterprise RAG",
@@ -16,9 +16,9 @@ def root():
     }
 
 
-@app.get("//docs", include_in_schema=False)
-def double_slash_docs():
-    return RedirectResponse(url="/docs", status_code=307)
+# @app.get("//docs", include_in_schema=False)
+# def double_slash_docs():
+#     return RedirectResponse(url="/docs", status_code=307)
 
 
 @app.get("/health")
