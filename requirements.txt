@@ -19,3 +19,4 @@ httpx
 
 numpy
 scikit-learn
+sentence-transformers
