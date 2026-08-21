@@ -1,0 +1,157 @@
+[
+  {
+    "id": "Q001",
+    "question": "What is the employee monthly cost for the Silver health insurance plan?",
+    "expected_evidence": [
+      {
+        "document": "Benefits.pdf",
+        "section": "2 Health Insurance"
+      }
+    ],
+    "answerable": true,
+    "ambiguous": false,
+    "difficulty": "easy"
+  },
+  {
+    "id": "Q002",
+    "question": "What is the maximum annual tuition reimbursement?",
+    "expected_evidence": [
+      {
+        "document": "Benefits.pdf",
+        "section": "6 Tuition Reimbursement"
+      }
+    ],
+    "answerable": true,
+    "ambiguous": false,
+    "difficulty": "easy"
+  },
+  {
+    "id": "Q003",
+    "question": "What is the minimum password length?",
+    "expected_evidence": [
+      {
+        "document": "PasswordPolicy.docx",
+        "section": "9. Exceptions"
+      }
+    ],
+    "answerable": true,
+    "ambiguous": false,
+    "difficulty": "easy"
+  },
+  {
+    "id": "Q004",
+    "question": "What is the Enterprise plan price?",
+    "expected_evidence": [
+      {
+        "document": "Pricing2026.pdf",
+        "section": "3 Subscription Tiers"
+      }
+    ],
+    "answerable": true,
+    "ambiguous": false,
+    "difficulty": "easy"
+  },
+  {
+    "id": "Q005",
+    "question": "What is the Enterprise plan price per seat per month in 2026?",
+    "expected_evidence": [
+      {
+        "document": "Pricing2026.pdf",
+        "section": "3 Subscription Tiers"
+      }
+    ],
+    "answerable": true,
+    "ambiguous": false,
+    "difficulty": "easy"
+  },
+  {
+    "id": "Q006",
+    "question": "How much can an employee spend on professional development without additional approval?",
+    "expected_evidence": [
+      {
+        "document": "ExpensePolicy.pdf",
+        "section": "3 Expense Categories & Limits"
+      },
+      {
+        "document": "ExpensePolicy.pdf",
+        "section": "7 Approval Matrix"
+      }
+    ],
+    "answerable": true,
+    "ambiguous": false,
+    "difficulty": "medium"
+  },
+  {
+    "id": "Q007",
+    "question": "What is the difference between the 2025 and 2026 Enterprise prices?",
+    "expected_evidence": [
+      {
+        "document": "Pricing2025.pdf",
+        "section": "2 Subscription Tiers"
+      },
+      {
+        "document": "Pricing2026.pdf",
+        "section": "3 Subscription Tiers"
+      }
+    ],
+    "answerable": true,
+    "ambiguous": false,
+    "difficulty": "medium"
+  },
+  {
+    "id": "Q008",
+    "question": "What discount is available to accredited educational institutions?",
+    "expected_evidence": [
+      {
+        "document": "Discounts.xlsx",
+        "section": "Special Programs"
+      }
+    ],
+    "answerable": true,
+    "ambiguous": false,
+    "difficulty": "medium"
+  },
+  {
+    "id": "Q009",
+    "question": "What is the maximum annual reimbursement for wellness expenses?",
+    "expected_evidence": [
+      {
+        "document": "Benefits.pdf",
+        "section": "5 Wellness Program"
+      }
+    ],
+    "answerable": true,
+    "ambiguous": false,
+    "difficulty": "easy"
+  },
+  {
+    "id": "Q010",
+    "question": "What is the maximum hotel rate for domestic travel?",
+    "expected_evidence": [
+      {
+        "document": "TravelPolicy.docx",
+        "section": "4. Hotel Accommodations"
+      }
+    ],
+    "answerable": true,
+    "ambiguous": false,
+    "difficulty": "medium"
+  },
+  {
+    "id": "Q011",
+    "question": "What is the company's policy for a benefit that is not mentioned in the knowledge base?",
+    "expected_evidence": [],
+    "answerable": false,
+    "ambiguous": false,
+    "difficulty": "hard"
+  },
+  {
+    "id": "Q012",
+    "question": "What is the limit?",
+    "expected_evidence": [],
+    "answerable": true,
+    "ambiguous": true,
+    "difficulty": "hard"
+  }
+]
+
