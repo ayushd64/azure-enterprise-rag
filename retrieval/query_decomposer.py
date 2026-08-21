@@ -67,7 +67,9 @@ def decompose_query(query: str) -> list[str]:
     subject = subject.rstrip("?").strip()
 
     return [
-        f"{subject} {year}"
-        for year in years
-    ]
+    f"{subject.replace('price', '').strip()} subscription tier price per seat per month {year}"
+    for year in years
+]
+
+
 

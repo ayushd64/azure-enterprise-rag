@@ -10,6 +10,8 @@ if str(PROJECT_ROOT) not in sys.path:
 from retrieval.retriever import LocalRetriever
 from retrieval.bm25 import BM25Retriever
 from retrieval.hybrid import HybridRetriever
+from retrieval.multi_query import MultiQueryRetriever
+
 
 from evaluation.retrieval_metrics import evaluate_results
 
@@ -106,6 +108,10 @@ def main():
         INDEX_PATH
     )
 
+    multi_query = MultiQueryRetriever(
+        INDEX_PATH
+    )
+
     retrievers = [
         (
             "Vector",
@@ -118,6 +124,10 @@ def main():
         (
             "Hybrid RRF",
             hybrid,
+        ),
+        (
+            "MultiQuery",
+            multi_query,
         ),
     ]
 
