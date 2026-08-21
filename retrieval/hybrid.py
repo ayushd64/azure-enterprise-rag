@@ -26,6 +26,7 @@ class HybridRetriever:
         query: str,
         top_k: int = 5,
         candidate_k: int = 20,
+        metadata_filter: dict | None = None,
     ) -> list[dict]:
 
         vector_results = self.vector.search(
@@ -37,6 +38,26 @@ class HybridRetriever:
             query,
             top_k=candidate_k,
         )
+
+        if metadata_filter:
+            vector_results = [
+                result
+                for result in vector_results
+                if all(
+                    result.get("metadata", {}).get(key) == value
+                    for key, value in metadata_filter.items()
+                )
+            ]
+
+            bm25_results = [
+                result
+                for result in bm25_results
+                if all(
+                    result.get("metadata", {}).get(key) == value
+                    for key, value in metadata_filter.items()
+                )
+            ]
+
 
         fused = {}
 
